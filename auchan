@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etykieta Studio · Mozaika</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#202329;--muted:#68717c;--line:#e1e4e9;--lav:#eeefff;--blue:#4846d8;--bg:#f4f5f8;--red:#e43f31}
+body{margin:0;color:var(--ink);font:13px/1.45 Inter,"Segoe UI",Arial,sans-serif;background:white}button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--blue)}button,select,input:not([type=checkbox],[type=range]),textarea{border-radius:8px;border:1px solid #daddE4;background:white;padding:8px 10px;min-width:0}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.2;font-weight:550;min-height:35px;transition:background .12s}button:hover{background:#f4f5f9}button:disabled{opacity:.42;cursor:default}button.active,.active.tool{background:var(--lav);color:var(--blue)}button.primary{background:var(--blue);color:white;border-color:transparent;padding:10px 16px}button.primary:hover{background:#3836c0}button.soft{background:var(--lav);color:var(--blue);border-color:transparent}button.flat,.tool{border-color:transparent;background:transparent}button.flat:hover,.tool:hover{background:#f1f2f6}button.danger{color:#bd302c}
+svg{width:17px;height:17px;flex-shrink:0;vertical-align:middle}input[type=range]{width:100%;margin:5px 0}input[type=checkbox]{margin:0;width:15px;height:15px;flex:none}input:not([type=checkbox]),textarea,select{width:100%}textarea{resize:vertical}label{display:block;color:#575e69;font-size:12px;font-weight:500;min-width:0}label>*:not(input[type=checkbox]):not(span){margin-top:5px;color:var(--ink);font-size:13px}label.check{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13px;cursor:pointer}h2,h3,p,h4{margin:0}h2{font-size:17px;letter-spacing:-.4px}h3{font-size:14px}small,.hint{color:var(--muted);font-size:12px;line-height:1.48}p{line-height:1.55}.mono{font:12px ui-monospace,Consolas,monospace}.row,.between,.pair{display:flex;align-items:center;gap:8px}.pair>*{flex:1;min-width:0}.between{justify-content:space-between}.col{display:flex;flex-direction:column;gap:13px}.grow{flex:1;min-width:0}.full{width:100%}.wrap{flex-wrap:wrap}.ellipsis{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}[hidden]{display:none!important}.sep{width:1px;height:22px;background:var(--line);margin:0 6px}.ico{padding:7px;min-height:32px}.badge{background:#f0f1f4;color:#545964;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:600}.success{color:#10735d;background:#e4f7ef}.no{color:#b73526}.kicker{text-transform:uppercase;letter-spacing:.11em;font-size:10px;font-weight:700;color:#69727f}
+#app{height:100dvh;display:grid;grid-template-rows:66px minmax(0,1fr) 32px;grid-template-columns:246px minmax(0,1fr) 283px;grid-template-areas:"head head head" "left main right" "foot foot foot"}
+header{grid-area:head;padding:0 20px;border-bottom:1px solid var(--line);gap:13px!important}.brand{font-size:18px;font-weight:750;letter-spacing:-.75px;white-space:nowrap}.brand svg{width:32px;height:32px}.brand i{font-style:normal;font-weight:400}.project{max-width:230px}.project svg{width:13px}.left{grid-area:left;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.right{grid-area:right;border-left:1px solid var(--line);overflow:auto}.lefttop{padding:20px 16px 10px}.pad{padding:17px}.section{padding:18px;border-bottom:1px solid var(--line)}.tabs{display:flex;gap:18px;padding:0 17px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;height:54px;padding:0;background:white;color:#6b707a;font-size:13px}.tabs .chosen{color:var(--blue);border-color:var(--blue)}#list{overflow:auto;flex:1;padding:0 11px 8px;min-height:80px}.tile{border:1px solid transparent;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:9px;padding:11px 9px;margin-bottom:4px}.tile:hover{background:#f8f8fc}.tile.selected{border-color:#b9b8ff;background:#f3f3ff}.tile b{font-size:13px}.tile small{font-size:11px}.tile canvas{width:54px;max-height:54px;object-fit:contain;box-shadow:0 0 0 1px #d4d7de;border-radius:3px;background:#fff}.tile .ico{padding:4px;min-height:28px;color:#686e7c}.tile .linked{color:var(--blue);background:#e5e6ff}.leftbottom{border-top:1px solid var(--line);padding:15px;gap:9px}
+main{grid-area:main;background-color:#f1f2f6;background-image:radial-gradient(#d5d8e0 .8px,transparent 1px);background-size:16px 16px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+#tools{margin:18px auto 0;background:white;box-shadow:0 2px 6px #23293810,0 1px 2px #20252b0b;border:1px solid #dfe1e6;border-radius:13px;padding:5px;max-width:97%;display:flex;flex-wrap:wrap;justify-content:center;gap:1px}.tool{flex-direction:column;font-size:11px;gap:5px;min-width:53px;padding:7px}.tool svg{width:19px;height:19px}#viewport{min-height:0;overflow:auto;position:relative;display:flex}#stage{margin:auto;position:relative;flex:none;touch-action:none;user-select:none;cursor:crosshair}#scene{position:absolute;inset:0}.piece{position:absolute;box-shadow:0 2px 5px #151e3620,0 9px 22px #151e360d;outline:1px solid #d0d2d7;background:#fff}.piece canvas,#proof{width:100%;height:100%;display:block;image-rendering:pixelated}.piece.chosen{outline:2px solid var(--blue);outline-offset:2px}.tag{position:absolute;top:6px;left:6px;background:#252735dc;color:white;border:1px solid white;padding:2px 7px;border-radius:6px;font-size:11px;max-width:90%}.chosen .tag{background:var(--blue)}.low{margin:0 16px 16px;gap:6px;flex-wrap:wrap}.control{padding:3px;background:white;border:1px solid var(--line);border-radius:10px;gap:2px}.control button{min-height:30px;font-size:12px;padding:6px 9px}.control svg{width:15px;height:15px}footer{grid-area:foot;border-top:1px solid var(--line);padding:0 17px;font-size:11.5px;color:var(--muted);overflow:hidden}.point{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#a9adb7}.point.on{background:#17a073}.colors button{padding:4px;flex:1;height:32px}.colors b{width:100%;height:23px;border:1px solid #0001;border-radius:5px}.colors button.active{border-color:var(--blue)}.note{padding:11px 12px;border:1px solid #dee1f7;background:#f6f7ff;color:#4f5376;font-size:12px;border-radius:9px}.stat{background:var(--bg);border-radius:9px;padding:10px 12px;min-width:0}.stat b{font-size:19px;display:block;letter-spacing:-.6px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}.layer{line-height:1.3;text-align:left;justify-content:flex-start;min-width:0;flex:1}.layer.active{border-color:#c5c6ff}dialog{border:none;border-radius:17px;padding:0;width:min(490px,95vw);max-height:90dvh;color:var(--ink);box-shadow:0 20px 90px #20263c30}dialog::backdrop{background:#191d2c66;backdrop-filter:blur(3px)}.dhead{padding:16px 21px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:3}.dcontent{padding:22px;gap:15px}#toast{position:fixed;left:50%;bottom:46px;transform:translateX(-50%);background:#232630;color:white;border-radius:10px;padding:11px 17px;max-width:92vw;box-shadow:0 5px 25px #0002;z-index:8;pointer-events:none}progress{width:100%;height:7px;accent-color:var(--blue)}.queue{overflow:auto;max-height:35vh}.queue>div{padding:8px 0;border-bottom:1px solid var(--line)}.queue small{overflow-wrap:anywhere}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:1150px){#app{grid-template-columns:215px minmax(0,1fr) 247px}.tile{gap:7px;padding:10px 6px}.tile canvas{width:43px}.section{padding:14px}.tool{min-width:43px;padding:6px 4px;font-size:10px}.tabs{gap:12px;padding:0 12px}.tabs button{font-size:12px}.low{margin:0 8px 10px}.control button{padding:6px}.narrow{display:none}}
+@media(max-width:890px){#app{height:auto;min-height:100dvh;grid-template-areas:"head head" "main main" "left right" "foot foot";grid-template-columns:40% 60%;grid-template-rows:auto 56dvh auto 36px}header{flex-wrap:wrap;padding:9px;gap:4px!important}.project{max-width:170px}.brand{font-size:16px}.brand svg{width:25px;height:26px}.left,.right{min-height:410px;border-top:1px solid var(--line)}#list{max-height:450px}#tools{margin-top:8px}.tool{min-width:40px}.tabs{position:static}.section,.lefttop,.leftbottom{padding:11px}.low{margin:0 6px 7px}.control button{padding:5px}}
+@media(max-width:560px){#app{grid-template-columns:100%;grid-template-rows:auto 54dvh auto auto 36px;grid-template-areas:"head" "main" "right" "left" "foot"}.brand i,header .sep,.mobilehide,.tool span{display:none}.brand{width:100px}.project{max-width:calc(100% - 112px)}header .grow{flex-basis:100%;height:0}.right,.left{min-height:0}.tool{min-width:31px;padding:5px}.tool svg{width:16px}.control button{font-size:11px;padding:4px}#list{max-height:310px}.tabs{justify-content:space-around}.tabs button{height:44px}.tabs button,.tile small{font-size:13px}.section{padding:15px}.low{justify-content:center}.control{gap:0}footer{padding:0 8px}.leftbottom{padding-bottom:18px}}
+</style>
+<body><div id="app">
+<header class="row"><div class="brand row"><svg viewBox="0 0 36 36" fill="none"><path fill="#24232c" d="M1 22l16 8 17-8v6l-17 8-16-8z"/><path fill="#7775ea" d="M1 13l16 8 17-8v6l-17 8-16-8z"/><path fill="#4846d8" d="M1 9L18 1l16 8-17 9z"/></svg><span>Etykieta <i>Studio</i></span></div><div class="sep"></div><button id="project" class="flat project" data-do="file"><span class="ellipsis" id="title"></span><i data-i="down"></i></button><div class="grow"></div>
+<button class="flat ico" id="undo" data-do="undo" title="Cofnij · Ctrl Z"><i data-i="undo"></i></button><button class="flat ico" id="redo" data-do="redo" title="Ponów · Ctrl Y"><i data-i="redo"></i></button><div class="sep"></div>
+<button class="flat ico" data-do="help" title="Jak zacząć"><i data-i="help"></i></button><button data-do="save"><i data-i="save"></i>Zapisz</button><button class="primary" data-do="send"><i data-i="send"></i>Wyślij<span class="narrow"> na ekrany</span></button></header>
+<aside class="left"><div class="lefttop col"><div class="between"><div class="row"><h2>Ekrany</h2><b class="badge" id="count"></b></div><button class="soft ico" data-do="add" title="Dodaj ekran"><i data-i="plus"></i></button></div><div class="between"><label class="check"><input type="checkbox" id="all">Wszystkie</label><small id="selection"></small></div></div><div id="list"></div>
+<div class="leftbottom col"><button data-do="batch"><i data-i="refresh"></i>Odczytaj wybrane</button><button data-do="grid"><i data-i="grid"></i>Ustaw siatkę</button><button data-do="pair" class="soft"><i data-i="ble"></i>Przypisz Bluetooth</button><small id="linked" style="text-align:center"></small></div></aside>
+<main><div id="tools"></div><div id="viewport"><div id="stage"><div id="scene"></div></div></div>
+<div class="between low"><div class="row control"><button id="split" class="flat" data-do="split"><i data-i="grid"></i>Mozaika</button><button id="whole" class="flat" data-do="whole"><i data-i="image"></i>Całość</button></div>
+<div class="row control"><button class="flat" data-do="minus" title="Pomniejsz"><i data-i="minus"></i></button><button class="flat" id="zoom" data-do="fit" title="Dopasuj"></button><button class="flat" data-do="plus" title="Powiększ"><i data-i="plus"></i></button><button class="flat" data-do="fit" title="Dopasuj do okna"><i data-i="fit"></i></button></div></div></main>
+<aside class="right"><div class="tabs" id="tabs"></div><div id="props"></div></aside>
+<footer class="between"><span id="state" class="ellipsis"></span><span id="size" class="mono"></span><span class="mobilehide" id="autosave"></span></footer>
+</div><div id="toast" hidden></div><dialog id="modal"></dialog><input type="file" id="photo" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif" hidden><input type="file" id="load" accept=".json,.etykieta" hidden>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6',undo:'M9 5l-6 6 6 6M4 11h10q7 0 7 9',redo:'M15 5l6 6-6 6M20 11H10q-7 0-7 9',help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17v.2',save:'M4 3h12l5 5v13H3V3zM8 3v6h8V3M7 21v-7h10v7',send:'M3 3l19 9-19 9 3-9zM6 12h16',plus:'M5 12h14M12 5v14',minus:'M5 12h14',ble:'M5 6l14 12-7 5V1l7 5L5 18',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',fit:'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',image:'M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0',move:'M4 2l16 11-8 1-4 7z',brush:'M9 14L19 3q3-2 2 2L12 16M9 14q-4-1-5 4l-2 3q10 1 10-5z',text:'M4 7V4h16v3M12 4v16M8 20h8',shape:'M3 3h12v12H3zM21 15a6 6 0 1 1-12 0 6 6 0 0 1 12 0',fill:'M3 13L12 4l8 9-9 9zM4 13h15M6 2l6 7M21 17q-4 5 0 5t0-5',erase:'M4 16q-2-2 0-4l9-9q1-1 3 0l5 5q1 1 0 3L11 21H9zM8 9l8 8M9 21h13',layout:'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4',close:'M5 5l14 14M5 19L19 5',copy:'M8 8h13v13H8zM4 16H3V3h13v1',trash:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-7 4v7m4-7v7',refresh:'M4 11a8 8 0 0 1 14-4l2 3m0-6v6h-6M20 13a8 8 0 0 1-14 4l-2-3m0 6v-6h6',eye:'M2 12Q12 -3 22 12 12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',screen:'M2 4h20v14H2zM9 21h6',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5'};
+function ic(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'}
+document.querySelectorAll('[data-i]').forEach(n=>n.outerHTML=ic(n.dataset.i));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn=(a,t,i='',cls='',extra='')=>`<button data-do="${a}" class="${cls}" ${extra}>${i?ic(i):''}${t}</button>`;
+const icon=(a,t,i,extra='')=>btn(a,'',i,'ico flat',`title="${t}" aria-label="${t}" ${extra}`);
+const options=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(t)}</option>`).join('');
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)), int=(v,a,b)=>clamp(Math.round(Number(v)||0),a,b);
+const uid=()=>Math.random().toString(36).slice(2,12), two=i=>String(i).padStart(2,'0');
+const cv=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const tools={move:'Wybór',text:'Tekst',brush:'Pędzel',shape:'Figura',fill:'Wypełnij',erase:'Gumka',image:'Obraz',layout:'Układ'};
+const types={...tools,art:'Widok na Fuji',block:'Tło'};
+const algos={fs:'Floyd–Steinberg',near:'Najbliższy kolor',atkinson:'Atkinson',bayer:'Bayer 4 × 4',threshold:'Próg i czerwień',sketch:'Kontur',poster:'Plakat'};
+const brushes={round:'Okrągły',square:'Kwadratowy',pixel:'Pikselowy',spray:'Spray',dots:'Kropkowany',hatch:'Kreskowanie',cross:'Krzyżyk',diamond:'Diament',ring:'Pierścień',pen:'Kaligraficzny'};
+const shapes={rect:'Prostokąt',ellipse:'Elipsa',line:'Linia',triangle:'Trójkąt',star:'Gwiazda',diamond:'Romb',arrow:'Strzałka',hex:'Sześciokąt'};
+const fonts={Arial:'Bezszeryfowa',Georgia:'Szeryfowa',monospace:'Maszynowa',Impact:'Plakatowa',cursive:'Odręczna'};
+const def={color:'#000000',size:4,brush:'round',shape:'rect',solid:false,shadow:false,dx:3,dy:3,blur:0,shade:'#ff0000',text:'Dzień dobry!',font:'Arial',fs:30,bold:true,italic:false,align:'left',algo:'fs',mono:false,light:0,contrast:0,red:30,cut:128,invert:false,flip:false,flipY:false};
+let prefs={...def},tool='move',tab='edit',scope='wall',picked='',active='',zoom=1,whole=false,drag=null,scale=1,parts=[],undo=[],redo=[],imgs=new Map(),session=new Map(),statusTimer,saveTimer,job=false;
+const mk=(n)=>({id:uid(),name:'Ekran '+two(n),w:250,h:122,x:0,y:0,rot:0,profile:'thx',checked:true,ble:'',label:''});
+function project(n=4,c=2,demo=true){
+ let screens=Array.from({length:n},(_,i)=>({...mk(i+1),x:i%c*250,y:Math.floor(i/c)*122}));
+ return {version:4,name:demo?'Widok na Fuji':'Nowa mozaika',cols:c,gap:0,screens,layers:demo?[{id:uid(),type:'art',x:0,y:0,w:500,h:244}]:[]}
+}
+let P=project();active=P.screens[0].id;
+const cur=()=>P.screens.find(s=>s.id===active)||P.screens[0],obj=()=>P.layers.find(l=>l.id===picked);
+const W=s=>s.rot%180?s.h:s.w,H=s=>s.rot%180?s.w:s.h;
+function bounds(screens=P.screens){return {w:Math.max(...screens.map(s=>s.x+W(s))),h:Math.max(...screens.map(s=>s.y+H(s)))}}
+const box=(s=cur())=>({x:s.x,y:s.y,w:W(s),h:H(s)});
+const region=()=>scope==='wall'?{x:0,y:0,...bounds()}:box();
+const within=(b,p)=>p.x>=b.x&&p.x<b.x+b.w&&p.y>=b.y&&p.y<b.y+b.h;
+function limits(arr){let {w,h}=bounds(arr);return w<=16384&&h<=16384&&w*h<=6000000}
+function grid(a,c,g){let y=0;for(let i=0;i<a.length;i+=c){let row=a.slice(i,i+c),x=0;for(let s of row){s.x=x;s.y=y;x+=W(s)+g}y+=Math.max(...row.map(H))+g}return a}
+function toast(t){clearTimeout(statusTimer);$('toast').hidden=false;$('toast').textContent=t;statusTimer=setTimeout(()=>$('toast').hidden=true,4200)}
+const cacheKey='etykietaStudio4';
+function persist(){clearTimeout(saveTimer);$('autosave').textContent='Zapisywanie…';saveTimer=setTimeout(()=>{try{localStorage.setItem(cacheKey,JSON.stringify(P));$('autosave').textContent='Zapisano lokalnie'}catch{$('autosave').textContent='Użyj „Zapisz” • brak miejsca';toast('Brak miejsca na autozapis. Zapisz projekt jako plik.')}},350)}
+function remember(){undo.push(structuredClone(P));if(undo.length>28)undo.shift();redo=[]}
+window.addEventListener('pagehide',()=>{try{localStorage.setItem(cacheKey,JSON.stringify(P))}catch{}});
+function restore(a,b){if(!a.length)return;b.push(P);P=a.pop();resetView()}
+function resetView(){picked='';active=cur().id;tab='edit';tool='move';drag=null;zoom=1;scope='wall';full()}
+function modal(t,html){let d=$('modal');d.innerHTML=`<div class="between dhead"><h2>${esc(t)}</h2>${icon('close','Zamknij','close')}</div><div class="dcontent col">${html}</div>`;if(!d.open)d.showModal()}
+function download(name,url){let a=document.createElement('a');a.href=url;a.download=name;a.click()}
+function save(){let url=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));download(P.name+'.etykieta.json',url);setTimeout(()=>URL.revokeObjectURL(url),2000)}
+
+// Grafika startowa rysowana lokalnie w rozdzielczości matrycy.
+const art=cv(500,244);
+function rng(n){return ()=>((n=(Math.imul(1664525,n)+1013904223)>>>0)/4294967296)}
+function mountain(){
+ const c=art.getContext('2d'),r=rng(311),K='#000',R='#f00',B='#fff';
+ function dot(x,y,col=K,w=1,h=1){c.fillStyle=col;c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))}
+ function poly(ps,col){c.fillStyle=col;c.beginPath();ps.forEach(([x,y])=>c.lineTo(x,y));c.closePath();c.fill()}
+ dot(0,0,B,500,244);
+ for(let y=0;y<150;y++)for(let x=0;x<500;x++){
+ let d=Math.hypot(x-344,y-76);if(d<55)dot(x,y,R);else if((y>62&&r()<.12*(y-62)/100)&&((x+y)%3===0))dot(x,y);
+ }
+ for(let [x,y,w] of [[292,47,37],[366,72,77],[315,84,86],[213,61,96],[66,67,86],[399,96,60]]){for(let i=0;i<10;i++)dot(x+r()*w*.45,y+r()*4-2,B,r()*w+4)}
+ // Śnieżna grań i drzeworytnicze szrafowanie.
+ let ridge=[[0,143],[58,137],[111,120],[157,103],[183,90],[207,73],[222,57],[229,55],[235,57],[245,55],[257,56],[280,80],[306,99],[357,120],[413,136],[500,143]];
+ for(let i=1;i<ridge.length;i++){
+ let [x0,y0]=ridge[i-1],[x1,y1]=ridge[i];
+ for(let x=x0;x<x1;x++){let y=y0+(y1-y0)*(x-x0)/(x1-x0)+r()*2;dot(x,y,B,1,160-y);dot(x,y,K,1,1+r()*1.7)}
+ }
+ for(let i=0;i<620;i++){
+ let a=r(),x=222+35*a,y=57+1.9*Math.sin(x*2)+r()*8,d=(a-.47)*3.2+r()*.4;
+ let len=12+r()*100;
+ for(let k=0;k<len&&y+k<150;k++){
+ let xx=x+k*d*(.52+k*.009)+Math.sin(k/7+x)*k*.026;
+ if(y+k>69+Math.sin(x*3)*6+r()*12&&r()<.74||a>.7&&r()<.7||r()<.05)dot(xx,y+k,K,1+r()*k*.019);
+ }
+ }
+ for(let i=0;i<3;i++)for(let x=0;x<500;x++){
+ let y=130+12*i-16*Math.cos(x/73+i*.6)-7*Math.sin(x/28+i)-4*Math.sin(x/11+i)+r()*3;
+ y-=Math.max(0,70-x)*.43+Math.max(0,x-407)*.31;
+ for(let j=y;j<163;j++)dot(x,j,i===2||r()<(j-y)*.014+.14+i*.2?K:B);
+ }
+ for(let y=163;y<244;y++){
+ dot(0,y,B,500);
+ for(let i=0;i<27;i++){let x=r()*500;dot(x,y,Math.abs(x-345)<r()*57?R:K,r()*(y-151)*.48+1)}
+ if(r()<.7)dot(329+r()*19,y,R,10+r()*36)
+ }
+ function pine(x,y,h){dot(x,y-h,K,Math.max(h*.028,1),h);
+ for(let i=0;i<h*.9;i++){let a=r()*i*.38;dot(x-a,y-h+i,K,a*1.6+1);dot(x-r()*a,y-h+i+2,K,a*2+1)}}
+ for(let i=0;i<380;i++){let x=r()*500;if(x<143||x>374)pine(x,163,3+r()*Math.max(1,Math.abs(255-x)-110)*.32)}
+ for(let x=0;x<500;x++){let y=223+24*Math.sin(x/120)-31*Math.cos(x/71)-r()*7;if(x>190&&x<370)y+=16;dot(x,y,K,1,Math.max(0,245-y));if((x<120||x>415)&&r()<.2)pine(x,y+5,10+r()*58)}
+ // Torii nad wodą
+ for(let x of [105,154]){dot(x,142,K,6,63);dot(x-2,193,K,10,9);dot(x+1,148,R,3,44)}
+ poly([[84,127],[108,132],[151,132],[181,127],[176,135],[159,139],[103,139],[87,135]],K);
+ dot(93,138,R,79,6);dot(96,151,K,72,5);dot(128,142,K,8,11);dot(79,201,K,106,4);
+ for(let i=0;i<7;i++){let x=74+r()*93,y=23+r()*35,s=4+r()*6;poly([[x-s,y-3],[x-3,y-2],[x,y],[x+5,y-3],[x+s,y-3],[x+3,y-1],[x,y+2]],K)}
+ for(let i=0;i<16;i++)pine(r()*59,245,31+r()*87);
+ pine(479,242,135);pine(448,245,77);
+ let m=c.getImageData(0,0,500,244);for(let i=0;i<m.data.length;i+=4){let a=m.data;a[i]=a[i]<128?0:255;a[i+1]=a[i+2]=a[i+1]<128?0:255}c.putImageData(m,0,0)
+}
+mountain();
+const wall=cv(1,1),ctx=wall.getContext('2d',{willReadFrequently:true}),proof=cv(1,1);proof.id='proof';
+function quantize(data,l){
+ const {width:w,height:h,data:a}=data,n=w*h,vals=new Float32Array(n*3);
+ const gain=Math.pow(2,l.contrast/65);
+ for(let i=0;i<n;i++)for(let c=0;c<3;c++)vals[3*i+c]=clamp(((l.invert?255-a[i*4+c]:a[i*4+c])-128)*gain+128+l.light,0,255);
+ const map=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],fs=[[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]],atk=[[1,0,.125],[2,0,.125],[-1,1,.125],[0,1,.125],[1,1,.125],[0,2,.125]];
+ const lum=j=>vals[j]*.299+vals[j+1]*.587+vals[j+2]*.114;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+ let i=y*w+x,j=i*3,r=vals[j],g=vals[j+1],b=vals[j+2],z=l.algo==='bayer'?(map[(y%4)*4+x%4]-7.5)*10:0;
+ let gray=lum(j),diff=r-Math.max(g,b),red=!l.mono&&diff>l.red&&r+z>l.cut*.85&&.5*(g+b)+z<l.cut*1.18;
+ let white=gray+z>=l.cut;
+ if(l.algo==='poster'){red=!l.mono&&(diff>l.red&&r>80||gray>l.cut*.7&&gray<l.cut*1.2);white=gray>=l.cut}
+ if(l.algo==='sketch'){let edge=Math.abs(gray-lum(x?j-3:j))+Math.abs(gray-lum(y?j-w*3:j));white=edge<l.cut*.5;red=red&&!white}
+ if(l.algo==='near'||l.algo==='fs'||l.algo==='atkinson'||l.algo==='bayer'){
+ white=.32*r+.46*g+.22*b+z>=l.cut;
+ red=!l.mono&&diff>l.red&&r+z>l.cut&&.64*g+.36*b+z<l.cut;
+ }
+ let R=red||white?255:0,G=red||!white?0:255;
+ a[i*4]=R;a[i*4+1]=a[i*4+2]=G;a[i*4+3]=255;
+ if(l.algo==='fs'||l.algo==='atkinson'){
+ // W trybie mono rozpraszamy tylko luminancję.
+ let e0=l.mono?gray-R:r-R,e1=l.mono?e0:g-G,e2=l.mono?e0:b-G;
+ for(let [dx,dy,f] of l.algo==='fs'?fs:atk){if(x+dx<0||x+dx>=w||y+dy>=h)continue;let t=j+3*(dx+dy*w);vals[t]+=e0*f;vals[t+1]+=e1*f;vals[t+2]+=e2*f}
+ }
+ }
+ return data;
+}
+const imgCache=new WeakMap();
+function picture(l){
+ let img=imgs.get(l.src);if(!img)return;
+ let key=[l.w,l.h,l.algo,l.mono,l.light,l.contrast,l.red,l.cut,l.invert,l.flip,l.flipY,l.mode].join();
+ let o=imgCache.get(l);if(o?.key===key)return o.canvas;
+ let c=cv(l.w,l.h),g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,l.w,l.h);
+ let ratio=(l.mode==='cover'?Math.max:Math.min)(l.w/img.width,l.h/img.height),w=img.width*ratio,h=img.height*ratio;
+ if(l.mode==='stretch'){w=l.w;h=l.h}
+ g.translate(l.w/2,l.h/2);g.scale(l.flip?-1:1,l.flipY?-1:1);g.imageSmoothingQuality='high';g.drawImage(img,-w/2,-h/2,w,h);
+ g.putImageData(quantize(g.getImageData(0,0,l.w,l.h),l),0,0);imgCache.set(l,{key,canvas:c});return c
+}
+function stroke(c,l){
+ let d=l.brush==='pixel'?1:l.size,r=d/2,random=rng(768);
+ c.lineWidth=Math.max(1,d/7);
+ function stamp(x,y){
+ x=Math.round(x);y=Math.round(y);c.beginPath();
+ switch(l.brush){
+ case 'square':case 'pixel':c.fillRect(x-Math.floor(r),y-Math.floor(r),d,d);break;
+ case 'pen':c.ellipse(x,y,r,Math.max(1,r*.28),-.8,0,7);c.fill();break;
+ case 'cross':c.fillRect(x-r,y,d,1);c.fillRect(x,y-r,1,d);break;
+ case 'hatch':c.moveTo(x-r,y+r);c.lineTo(x+r,y-r);c.stroke();break;
+ case 'diamond':c.moveTo(x-r,y);c.lineTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.fill();break;
+ case 'spray':for(let i=0;i<d;i++){let a=random()*6.28,b=random()*d;c.fillRect(Math.round(x+Math.cos(a)*b),Math.round(y+Math.sin(a)*b),1,1)}break;
+ default:if(d===1)c.fillRect(x,y,1,1);else{c.arc(x+.5,y+.5,r,0,7);l.brush==='ring'?c.stroke():c.fill()}
+ }
+ }
+ let step=['ring','cross','dots','diamond'].includes(l.brush)?d*1.45:l.brush==='hatch'?3:Math.max(.7,d*.12),res=step;let [a,b]=l.pts[0];stamp(a,b);
+ for(let [x,y] of l.pts.slice(1)){let len=Math.hypot(x-a,y-b);while(res<=len){stamp(a+(x-a)*res/len,b+(y-b)*res/len);res+=step}res-=len;a=x;b=y}
+}
+function shape(c,l){
+ let w=l.w,h=l.h,s=Math.min(w,h,l.size),a=l.revX?w:0,b=l.revY?h:0;c.lineWidth=l.size;c.lineJoin='round';c.lineCap='round';c.beginPath();
+ switch(l.shape){
+ case 'rect':c.rect(0,0,w,h);break;
+ case 'ellipse':c.ellipse(w/2,h/2,w/2,h/2,0,0,7);break;
+ case 'line':case 'arrow':c.moveTo(a,b);c.lineTo(w-a,h-b);if(l.shape==='arrow'){let theta=Math.atan2(h-2*b,w-2*a);for(let sign of [-1,1]){c.moveTo(w-a,h-b);c.lineTo(w-a-Math.cos(theta+sign*.55)*(7+l.size*2),h-b-Math.sin(theta+sign*.55)*(7+l.size*2))}}c.stroke();return;
+ default:let n=({triangle:3,diamond:4,hex:6,star:10})[l.shape]||4;for(let i=0;i<n;i++){let ang=i*2*Math.PI/n,t=n===10&&i%2?.43:1;c.lineTo(w/2*(1+Math.sin(ang)*t),h/2*(1-Math.cos(ang)*t))}c.closePath();
+ }l.solid?c.fill():c.stroke()
+}
+function draw(c,l){
+ if(l.hidden)return;c.save();if(l.clip){let {x,y,w,h}=l.clip;c.beginPath();c.rect(x,y,w,h);c.clip()}
+ c.translate(l.x,l.y);c.fillStyle=c.strokeStyle=l.color||'#000';c.imageSmoothingEnabled=false;
+ if(l.shadow){c.shadowColor=l.shade;c.shadowOffsetX=l.dx;c.shadowOffsetY=l.dy;c.shadowBlur=l.blur}
+ switch(l.type){
+ case 'art':c.drawImage(art,0,0,l.w,l.h);break;
+ case 'image':{let img=picture(l);if(img)c.drawImage(img,0,0);break}
+ case 'text':{
+ c.font=(l.italic?'italic ':'')+(l.bold?'bold ':'')+l.fs+'px '+l.font;c.textBaseline='top';c.textAlign=l.align;
+ let lines=l.text.split('\n');l.w=Math.max(1,...lines.map(s=>Math.ceil(c.measureText(s).width)));l.h=Math.ceil(lines.length*l.fs*1.17);
+ lines.forEach((s,i)=>c.fillText(s,l.align==='right'?l.w:l.align==='center'?l.w/2:0,Math.round(i*l.fs*1.17)));break}
+ case 'shape':shape(c,l);break;
+ case 'brush':case 'erase':stroke(c,l);break;
+ case 'fill':for(let [x,y,w] of l.runs)c.fillRect(x,y,w,1);break;
+ case 'block':c.fillRect(0,0,l.w,l.h);break
+ }c.restore()
+}
+function flood(p){
+ let b=region();if(!within(b,p))return;let a=ctx.getImageData(b.x,b.y,b.w,b.h),v=new Uint32Array(a.data.buffer),w=b.w,idx=(p.y-b.y)*w+p.x-b.x,k=v[idx],q=[idx],runs=[];
+ if(k===({'#ff0000':0xff0000ff,'#000000':0xff000000,'#ffffff':0xffffffff})[prefs.color])return;
+ while(q.length){let i=q.pop();if(v[i]!==k)continue;let y=Math.floor(i/w),x=i%w;while(x>0&&v[i-1]===k){x--;i--}let start=x;
+ for(;x<w&&v[i]===k;i++,x++){v[i]=0;if(v[i-w]===k)q.push(i-w);if(v[i+w]===k)q.push(i+w)}
+ runs.push([start,y,x-start])}
+ if(runs.length>150000)return toast('Zbyt duży obszar. Wybierz pojedynczy ekran.');add({...b,type:'fill',runs,color:prefs.color})
+}
+function paint(){
+ let {w,h}=bounds();if(wall.width!==w||wall.height!==h){wall.width=w;wall.height=h}
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);for(let l of P.layers)draw(ctx,l);
+ let m=ctx.getImageData(0,0,w,h),a=m.data;
+ for(let i=0;i<a.length;i+=4){let red=a[i]>127&&a[i]-a[i+1]>80,white=!red&&a[i+1]>=128;a[i]=white||red?255:0;a[i+1]=a[i+2]=white?255:0}
+ ctx.putImageData(m,0,0);
+ if(whole){proof.width=w;proof.height=h;proof.getContext('2d').drawImage(wall,0,0)}
+ for(let {s,c} of parts)c.getContext('2d').drawImage(wall,s.x,s.y,W(s),H(s),0,0,W(s),H(s));
+ for(let s of P.screens){let c=$('thumb'+s.id);if(c)c.getContext('2d').drawImage(wall,s.x,s.y,W(s),H(s),0,0,c.width,c.height)}
+ outline();
+}
+function slice(s){
+ let c=cv(s.w,s.h),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.translate(s.w/2,s.h/2);g.rotate(-s.rot*Math.PI/180);g.drawImage(wall,s.x,s.y,W(s),H(s),-W(s)/2,-H(s)/2,W(s),H(s));return c
+}
+function outline(){
+ $('outline')?.remove();let l=obj();if(!l||l.hidden||!['move','text','image','shape'].includes(tool))return;
+ let n=document.createElement('div');n.id='outline';n.style='position:absolute;pointer-events:none;outline:1.5px dashed #504aff;box-shadow:0 0 0 1px #fff8;';place(n,l);$('scene').append(n);
+}
+function displayXY(x,y){return [x*scale,y*scale]}
+function place(el,b){let [left,top]=displayXY(b.x,b.y);Object.assign(el.style,{left:left+'px',top:top+'px',width:b.w*scale+'px',height:b.h*scale+'px'})}
+function stage(){
+ let a=$('scene'),v=$('viewport'),{w,h}=bounds();a.replaceChildren();parts=[];
+ scale=Math.max(.02,Math.min((v.clientWidth-62)/w,(v.clientHeight-58)/h))*zoom;
+ let st=$('stage');st.style.width=w*scale+48+'px';st.style.height=h*scale+48+'px';st.style.cursor=tool==='layout'?'move':tool==='move'?'default':'crosshair';place(a,{x:0,y:0,w,h});a.style.left=a.style.top='24px';
+ if(whole)a.append(proof);else for(let s of P.screens){
+ let d=document.createElement('div'),c=cv(W(s),H(s));d.className='piece'+(s===cur()?' chosen':'');place(d,box(s));d.append(c);
+ if(tool==='layout'){let t=document.createElement('div');t.className='tag ellipsis';t.textContent=s.name;d.append(t)}
+ else{let gap=Math.min(5,Math.min(W(s),H(s))*scale*.03);d.style.transform='scale('+(1-2*gap/(scale*W(s)))+','+(1-2*gap/(scale*H(s)))+')'}
+ a.append(d);parts.push({s,c,d})}
+ $('zoom').textContent=Math.round(scale*100)+' %';$('split').classList.toggle('active',!whole);$('whole').classList.toggle('active',whole);paint()
+}
+
+const sess=s=>session.get(s.ble);
+function listing(){
+ $('title').textContent=P.name;$('count').textContent=P.screens.length;
+ let n=P.screens.filter(s=>s.checked).length;$('selection').textContent='Wybrane '+n;$('all').checked=n===P.screens.length;$('all').indeterminate=!!n&&!$('all').checked;
+ let prev=$('list').scrollTop;
+ $('list').innerHTML=P.screens.map(s=>`<div data-do="select" data-id="${s.id}" class="tile ${s===cur()?'selected':''}" title="${esc(s.name)} · ${s.w} × ${s.h}"><input type="checkbox" data-target="${s.id}" aria-label="Wybierz do wysyłki" ${s.checked?'checked':''}><canvas width="108" height="${int(108*H(s)/W(s),10,240)}" id="thumb${s.id}"></canvas><div class="grow"><b class="ellipsis">${esc(s.name)}</b><small class="ellipsis">${s.label?esc(s.label):s.profile==='thx'?s.w+' × '+s.h:'Podgląd'}</small></div>${btn('pair','', 'ble','ico flat '+(sess(s)?'linked':''),`data-id="${s.id}" title="Przypisz do ${esc(s.name)}"`)}</div>`).join('');
+ $('list').scrollTop=prev;$('linked').textContent=P.screens.filter(s=>sess(s)).length+' z '+P.screens.length+' dostępnych w sesji';
+ $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
+ $('tools').innerHTML=Object.entries(tools).map(([k,t])=>btn('tool','<span>'+t+'</span>',k,'tool '+(k===tool?'active':''),'data-k="'+k+'" title="'+t+'"')).join('');
+ let b=bounds();$('size').textContent=b.w+' × '+b.h+' px';
+ $('state').innerHTML='<span class="point '+(navigator.bluetooth?'on':'')+'"></span>'+(navigator.bluetooth?'Web Bluetooth':'Tryb edycji · Bluetooth niedostępny')+' &nbsp; · &nbsp; '+esc(cur().name)+' &nbsp; · &nbsp; '+(cur().profile==='thx'?'THX':'Podgląd');
+}
+function full(){listing();stage();inspector();persist()}
+function add(l){remember();l.id=uid();if(scope!=='wall')l.clip=region();P.layers.push(l);picked=l.id;tab='edit';tool='move';full()}
+const sel=(t,k,v,o)=>`<label>${t}<select data-field="${k}">${options(o,v)}</select></label>`;
+const num=(t,k,v,a=0,b=16384)=>`<label>${t}<input data-field="${k}" type="number" value="${v}" min="${a}" max="${b}"></label>`;
+const check=(t,k,v,dis=false)=>`<label class="check"><input data-field="${k}" type="checkbox" ${v?'checked':''} ${dis?'disabled':''}>${t}</label>`;
+const slider=(t,k,v,a,b)=>`<label><div class="between">${t}<span>${v}</span></div><input data-field="${k}" type="range" min="${a}" max="${b}" value="${v}"></label>`;
+const pair=(a,b)=>'<div class="pair">'+a+b+'</div>';
+const sec=(title,body)=>'<div class="section col">'+(title?'<h3>'+title+'</h3>':'')+body+'</div>';
+const colors=(v,key='color')=>`<div class="colors row">${['#000000','#ff0000','#ffffff'].map((c,i)=>btn('color','<b style="background:'+c+'"></b>','',v===c?'active':'','data-k="'+key+'" data-v="'+c+'" title="'+['Czarny','Czerwony','Biały'][i]+'"')).join('')}</div>`;
+const scopeUI=()=>sel('Obszar edycji','scope',scope,{wall:'Cała mozaika',single:'Tylko '+cur().name});
+function screenInfo(s){
+ return sec('',`<div class="between"><div class="row">${ic('screen')}<h3 class="ellipsis">${esc(s.name)}</h3></div><span class="badge">${s.w} × ${s.h}</span></div><small>${s.profile==='thx'?'Hanshow Stellar Pro-213R-N · THX':'Profil własny · tylko podgląd i PNG'}</small>`+btn('tool','Ustaw pozycję i obrót','layout','full','data-k="layout"'));
+}
+function layoutUI(s){
+ return sec('Ustawienie ekranu',`<label>Nazwa<input data-field="name" maxlength="36" value="${esc(s.name)}"></label>`+pair(num('X · px','x',s.x),num('Y · px','y',s.y))+sel('Obrót w mozaice','rot',s.rot,{0:'0°',90:'90° w prawo',180:'180°',270:'90° w lewo'})+sel('Profil','profile',s.profile,{thx:'THX · 250 × 122',custom:'Własny · podgląd PNG'})+(s.profile==='custom'?pair(num('Szerokość','w',s.w,8,4096),num('Wysokość','h',s.h,8,4096)):'')+'<small>Przeciągnij ekran po projekcie. Strzałki przesuwają o 1 px, z Shift o 10 px. Obrót określa fizyczne ułożenie etykiety.</small>'+btn('grid','Ustaw siatkę','grid')+pair(btn('add','Dodaj','plus'),btn('remove','Usuń','trash','danger',P.screens.length===1?'disabled':'')))+
+ sec('Pozycje w siatce',btn('swap','Zamień miejsca ekranów','refresh','',P.screens.length===1?'disabled':'')+'<small>Treść pozostaje na płótnie. Zmienia się fragment przypisany do urządzenia.</small>')
+}
+function inspector(){
+ const s=cur(),l=obj(),t=l?.type||tool,v=l||prefs;
+ $('tabs').innerHTML=Object.entries({edit:'Edycja',layers:'Warstwy',ble:'Bluetooth'}).map(([k,n])=>btn('tab',n,'',tab===k?'chosen':'','data-k="'+k+'"')).join('');
+ let html='';
+ if(tab==='ble')html=blePanel(s);
+ else if(tab==='layers')html=sec('Warstwy · '+P.layers.length, P.layers.length?[...P.layers].reverse().map(o=>`<div class="row">${btn('pick','<span class="ellipsis">'+esc(o.type==='text'?o.text:types[o.type])+'</span>',paths[o.type]?o.type:'layers','layer '+(o===l?'active':''),'data-id="'+o.id+'"')}${icon('hide',o.hidden?'Pokaż':'Ukryj','eye','data-id="'+o.id+'" style="opacity:'+(o.hidden?.35:1)+'"')}</div>`).join(''):'<small>Puste płótno</small>')+(l?sec('Zaznaczona warstwa',pair(btn('rise','Wyżej','up'),btn('fall','Niżej','down'))+pair(btn('copy','Powiel','copy'),btn('delete','Usuń','trash','danger'))+btn('edit','Właściwości','move','soft')):'')+sec('',btn('clear','Wyczyść płótno','trash','danger'));
+ else if(tool==='layout')html=layoutUI(s);
+ else if(!l&&tool==='move'){
+ html=sec('Projekt',scopeUI()+btn('photo','Dodaj obraz','image','soft')+pair(btn('tool','Tekst','text','','data-k="text"'),btn('tool','Rysuj','brush','','data-k="brush"'))+btn('clear',scope==='wall'?'Wyczyść płótno':'Wyczyść obszar','trash'))+screenInfo(s)+sec('Odświeżanie',check('Pełne odświeżenie E-Ink','physical',true,true)+'<small>THX odświeża cały panel. W kolejce możesz pominąć niezmienione ekrany.</small>'+btn('refresh','Odśwież E-Ink','refresh'));
+ }else{
+ let body=!l?scopeUI():'';
+ if(['text','shape','brush','fill','block'].includes(t))body+=colors(v.color);
+ if(t==='text')body+=`<label>Treść<textarea rows="3" maxlength="2000" data-field="text">${esc(v.text)}</textarea></label>`+sel('Krój pisma','font',v.font,fonts)+pair(num('Rozmiar','fs',v.fs,5,600),sel('Wyrównaj','align',v.align,{left:'Lewo',center:'Środek',right:'Prawo'}))+pair(check('Pogrub','bold',v.bold),check('Kursywa','italic',v.italic))+(!l?btn('addText','Wstaw na środku','plus','soft')+'<small>Możesz też kliknąć miejsce na płótnie.</small>':'');
+ if(t==='shape')body+=sel('Rodzaj','shape',v.shape,shapes)+check('Wypełnienie','solid',v.solid);
+ if(t==='brush')body+=sel('Końcówka','brush',v.brush,brushes);
+ if(['shape','brush','erase'].includes(t))body+=slider('Grubość · px','size',v.size,1,80)+(!l?'<small>Przeciągnij po płótnie, aby rysować.</small>':'');
+ if(t==='fill'&&!l)body+='<small>Kliknij połączony obszar jednego koloru.</small>';
+ if(t==='image'){
+ body+=btn('photo',l?'Zamień zdjęcie':'Wczytaj zdjęcie','image','soft');
+ if(l)body+=sel('Dopasowanie','mode',v.mode,{cover:'Wypełnij i przytnij',contain:'Zmieść całe',stretch:'Rozciągnij'})+sel('Konwersja','algo',v.algo,algos)+check('Tylko czerń i biel','mono',v.mono)+slider('Jasność','light',v.light,-140,140)+slider('Kontrast','contrast',v.contrast,-100,100)+slider('Próg jasności','cut',v.cut,1,254)+(!v.mono?slider('Próg czerwieni','red',v.red,0,240):'')+check('Negatyw','invert',v.invert)+pair(check('Odbij X','flip',v.flip),check('Odbij Y','flipY',v.flipY))+btn('defaults','Resetuj konwersję','undo');
+ }
+ if(['text','shape','brush','image'].includes(t)&&(t!=='image'||l))body+=check('Cień','shadow',v.shadow)+(v.shadow?colors(v.shade,'shade')+pair(num('Cień X','dx',v.dx,-100,100),num('Cień Y','dy',v.dy,-100,100))+slider('Rozmycie','blur',v.blur,0,20):'');
+ html=sec(types[t],body);
+ if(l)html+=sec('Położenie',pair(num('X','x',l.x,-16384),num('Y','y',l.y,-16384))+(['art','image','shape','block'].includes(t)?pair(num('Szerokość','w',l.w,1,16384),num('Wysokość','h',l.h,1,16384))+btn('fitLayer','Dopasuj do obszaru','fit'):'')+(l.clip?btn('unclip','Usuń ograniczenie obszaru'):'')+pair(btn('copy','Powiel','copy'),btn('delete','Usuń','trash','danger'))+btn('deselect','Zakończ edycję','','soft'))
+ }
+ $('props').innerHTML=html
+}
+function editTarget(){return tool==='layout'?cur():obj()||prefs}
+function change(k,v){
+ if(k==='scope'){scope=v;inspector();return}
+ let t=editTarget();
+ if(t===cur()||obj()){
+ if(t===cur()&&k==='profile'&&v!==t.profile&&t.ble&&!confirm('Zmiana profilu usunie przypisanie Bluetooth. Kontynuować?'))return inspector();
+ if(t===cur()||k==='w'||k==='h'){
+ let copy={...t,[k]:v};if(k==='profile'&&v==='thx')Object.assign(copy,{w:250,h:122});
+ if(t===cur()?!limits(P.screens.map(s=>s===t?copy:s)):copy.w*copy.h>6000000){toast('Za duży obszar. Maksimum 6 mln pikseli.');return inspector()}
+ }
+ remember()
+ }
+ t[k]=v;if(k==='profile'){t.ble=t.label='';if(v==='thx'){t.w=250;t.h=122}}
+ if(k==='text'||k==='name')t[k]=v||(k==='name'?'Ekran':' ');
+ full()
+}
+$('props').addEventListener('change',e=>{
+ let a=e.target,k=a.dataset.field;if(!k||a.type==='range'||k==='text')return;
+ change(k,a.type==='checkbox'?a.checked:a.type==='number'?int(a.value,+a.min,+a.max):k==='rot'?+a.value:a.value)
+});
+$('props').addEventListener('input',e=>{
+ let a=e.target,k=a.dataset.field;if(a.type!=='range'&&k!=='text')return;let t=editTarget();
+ if(!a.dataset.started&&t!==prefs){remember();a.dataset.started='1'}
+ t[k]=a.type==='range'?+a.value:a.value;if(a.type==='range')a.previousElementSibling.lastElementChild.textContent=t[k];
+ if(t!==prefs){paint();persist();$('undo').disabled=false;$('redo').disabled=true}
+});
+$('all').onchange=e=>{P.screens.forEach(s=>s.checked=e.target.checked);full()};
+$('list').onchange=e=>{let s=P.screens.find(s=>s.id===e.target.dataset.target);if(s){s.checked=e.target.checked;full()}};
+function pickTool(k){picked='';tab='edit';tool=k;if(k==='layout')whole=false;full();document.querySelector('.right').scrollTop=0}
+function point(e){
+ let r=$('scene').getBoundingClientRect(),p={x:Math.floor((e.clientX-r.left)/scale),y:Math.floor((e.clientY-r.top)/scale)};
+ if(!whole&&tool!=='layout')for(let {s,d} of parts){let b=d.getBoundingClientRect();if(e.clientX>=b.left&&e.clientX<b.right&&e.clientY>=b.top&&e.clientY<b.bottom)return {x:s.x+Math.floor((e.clientX-b.left)*W(s)/b.width),y:s.y+Math.floor((e.clientY-b.top)*H(s)/b.height)}}
+ return p
+}
+function addText(p){
+ if(!prefs.text.trim())return toast('Wpisz tekst.');
+ let b=region(),l={...prefs,type:'text',x:p?.x||0,y:p?.y||0};draw(ctx,l);
+ if(!p){l.x=b.x+Math.round((b.w-l.w)/2);l.y=b.y+Math.round((b.h-l.h)/2)}add(l)
+}
+const st=$('stage');
+st.onpointerdown=e=>{
+ if(drag||e.button!==0)return;let p=point(e),s=[...P.screens].reverse().find(s=>within(box(s),p));
+ if(!within({x:0,y:0,...bounds()},p))return;
+ let l;
+ if(tool==='layout'){if(!s)return;active=s.id;listing();inspector();l=s}
+ else if(tool==='move'){
+ l=[...P.layers].reverse().find(v=>!v.hidden&&within(v,p)&&(!v.clip||within(v.clip,p)));
+ if(s)active=s.id;
+ if(l?.type==='art'&&picked!==l.id)l=null;
+ picked=l?.id||'';tab='edit';full();if(!l)return
+ }else{
+ if(!within(region(),p))return toast('Kliknij w wybranym obszarze.');
+ if(tool==='fill')return flood(p);
+ if(tool==='text')return addText(p);
+ if(tool==='image')return $('photo').click();
+ l={...prefs,id:uid(),type:tool,...p,w:1,h:1,pts:[[0,0]]};
+ if(tool==='erase')Object.assign(l,{brush:'round',color:'#ffffff',shadow:false});
+ if(scope!=='wall')l.clip=region();remember();P.layers.push(l)
+ }
+ st.setPointerCapture(e.pointerId);drag={id:e.pointerId,p,l,x:l.x,y:l.y,moved:false};paint()
+};
+let pending=false;
+st.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;let {l,p,x,y}=drag,q=point(e),dx=q.x-p.x,dy=q.y-p.y;
+ if(!drag.moved&&(tool==='layout'||tool==='move')){if(!dx&&!dy)return;remember();drag.moved=true}
+ if(tool==='layout'){let a=l.x,b=l.y;l.x=Math.max(0,x+dx);l.y=Math.max(0,y+dy);
+ if(!e.altKey)for(let s of P.screens)if(s!==l){for(let z of [s.x,s.x+W(s),s.x-W(l)])if(z>=0&&Math.abs(z-l.x)*scale<6)l.x=z;for(let z of [s.y,s.y+H(s),s.y-H(l)])if(z>=0&&Math.abs(z-l.y)*scale<6)l.y=z}
+ if(!limits(P.screens)){l.x=a;l.y=b}place(parts.find(o=>o.s===l).d,box(l));return}
+ if(tool==='move'){l.x=x+dx;l.y=y+dy}
+ else if(tool==='shape'){Object.assign(l,{x:Math.min(q.x,x),y:Math.min(q.y,y),revX:dx<0,revY:dy<0,w:Math.max(1,Math.abs(dx)),h:Math.max(1,Math.abs(dy))})}
+ else{l.pts.push([dx,dy])}
+ if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;paint()})}
+};
+function end(e){if(!drag||drag.id!==e.pointerId)return;let {l}=drag;drag=null;
+ if(tool==='brush'||tool==='erase'){let x0=0,y0=0,x1=0,y1=0;for(let [x,y] of l.pts){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}
+ l.x+=x0;l.y+=y0;l.w=x1-x0+1;l.h=y1-y0+1;l.pts=l.pts.map(([x,y])=>[x-x0,y-y0])}
+ if(tool==='shape'){picked=l.id;tool='move'}full()
+}
+st.onpointerup=st.onpointercancel=st.onlostpointercapture=end;
+function decode(src){return new Promise((ok,no)=>{let i=new Image;i.onload=()=>{imgs.set(src,i);ok(i)};i.onerror=()=>no(Error('Nie udało się odczytać obrazu.'));i.src=src})}
+$('photo').onchange=async e=>{
+ let f=e.target.files[0];e.target.value='';if(!f)return;
+ try{let im=await createImageBitmap(f),ratio=Math.min(1,2600/Math.max(im.width,im.height)),c=cv(Math.max(1,Math.round(im.width*ratio)),Math.max(1,Math.round(im.height*ratio))),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);im.close();
+ let src=c.toDataURL('image/png');if(src.length>2200000)src=c.toDataURL('image/jpeg',.95);await decode(src);
+ if(obj()?.type==='image'){remember();obj().src=src;imgCache.delete(obj());full()}
+ else add({...prefs,...region(),type:'image',src,mode:'cover'})
+ }catch{toast('Nie udało się wczytać zdjęcia. Spróbuj PNG lub JPEG.')}
+};
+
+function encodeThx(image, profile) {
+  const { width, height } = profile;
+  const stride = Math.ceil(height / 8);
+  const blackWhite = new Uint8Array(stride * width);
+  const red = new Uint8Array(blackWhite.length);
+
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      const pixel = (y * width + x) * 4;
+      const byte = (width - 1 - x) * stride + (y >> 3);
+      const mask = 0x80 >> (y & 7);
+      const [r, g, b] = image.data.subarray(pixel, pixel + 3);
+      if (r === 255 && g === 255 && b === 255) blackWhite[byte] |= mask;
+      if (r === 255 && g === 0 && b === 0) red[byte] |= mask;
+    }
+  }
+
+  return [blackWhite, red];
+}
+
+const thxService = {
+  display: "13187b10-eba9-a3ba-044e-83d3217d9a38",
+  displayWrite: "4b646063-6264-f3a7-8941-e65356ea82fe",
+  mode: "00001f10-0000-1000-8000-00805f9b34fb",
+  modeWrite: "00001f1f-0000-1000-8000-00805f9b34fb"
+};
+
+// Bluetooth. Sesja przechowuje obiekty przyznane przez przeglądarkę, projekt jedynie identyfikatory.
+const services=[thxService.display,thxService.mode,0x180f,0x181a,0x180a];
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function timeout(p,ms=12000){let h;try{return await Promise.race([p,new Promise((_,no)=>h=setTimeout(()=>no(Error('Brak odpowiedzi Bluetooth.')),ms))])}finally{clearTimeout(h)}}
+async function connect(d){
+ const srv=await timeout(d.gatt.connect(),18000);
+ async function char(id,ch){return timeout((await timeout(srv.getPrimaryService(id))).getCharacteristic(ch))}
+ const display=await char(thxService.display,thxService.displayWrite),mode=await char(thxService.mode,thxService.modeWrite);
+ if(!display.properties.write||!mode.properties.write)throw Error('Brak zapisu THX.');
+ return {display,mode,srv,char}
+}
+function disconnect(d){try{d.gatt.disconnect()}catch{}}
+async function measure(link){
+ let m={},optional=async (id,ch)=>{try{return await timeout((await link.char(id,ch)).readValue(),5000)}catch{return null}};
+ let b=await optional(0x180f,0x2a19),t=await optional(0x181a,0x2a1f);
+ if(b?.byteLength&&b.getUint8(0)<=100)m.batt=b.getUint8(0);
+ if(t?.byteLength>=2){let temp=t.getInt16(0,true)/10;if(temp>=-50&&temp<=110)m.temp=temp}
+ try{
+ let chars=await timeout((await timeout(link.srv.getPrimaryService(0x180a))).getCharacteristics());
+ for(let c of chars){let key=({'2a29':'Producent','2a24':'Model','2a26':'Firmware','2a27':'Sprzęt','2a28':'Oprogramowanie','2a25':'Seria'})[c.uuid.slice(4,8)];if(!key||!c.properties.read)continue;
+ try{let v=await timeout(c.readValue(),3500);m[key]=new TextDecoder().decode(v).replaceAll('\0','').slice(0,100)}catch{}}
+ }catch{}
+ m.when=new Date().toLocaleTimeString('pl-PL');return m
+}
+function blePanel(s){
+ let r=sess(s),m=r?.m||{},adv=r?.adv||{},ok=!!r&&s.profile==='thx',available=typeof r?.d?.watchAdvertisements==='function';
+ let stat=(t,v,u)=>`<div class="stat"><small>${t}</small><b>${v==null?'—':esc(v)+' '+u}</b></div>`;
+ return sec(esc(s.name),`<div class="row"><span class="badge ${r?'success':''}">${r?'W sesji':s.ble?'Wybierz ponownie':'Nieprzypisany'}</span><span class="mono">${esc(s.label)}</span></div>`+
+ (s.profile==='thx'?btn('pair',s.ble?'Wybierz urządzenie':'Przypisz Bluetooth','ble','soft')+(s.ble?btn('unlink','Usuń przypisanie'):''):'<small>Profil podglądowy nie ma sterownika BLE.</small>')+
+ '<small>Po wykonaniu zadania połączenie jest zwalniane. Przypisanie pozostaje w projekcie.</small>')+
+ sec('Ostatni odczyt',`<div class="stats">${stat('Bateria',m.batt??adv.batt,'%')}${stat('Panel',m.temp??adv.temp,'°C')}${stat('Napięcie',adv.mv,'mV')}${stat('Sygnał',adv.rssi,'dBm')}</div>`+
+ Object.entries(m).filter(([k])=>!['batt','temp','when'].includes(k)).map(([k,v])=>'<small>'+esc(k)+' · '+esc(v)+'</small>').join('')+
+ (m.when?'<small>GATT · '+esc(m.when)+'<br>Temperatura panelu może być zapamiętana przez firmware. Początkowe 0 °C i 100% mogą być wartościami startowymi.</small>':'')+
+ (adv.when?'<small>Pakiet BLE · '+esc(adv.when)+'<br>'+esc(adv.mac||'')+'</small>':'')+
+ btn('read','Odczytaj parametry','refresh','',ok?'':'disabled')+btn('adv','Sprawdź napięcie i RSSI','ble','',ok&&available?'':'disabled')+
+ '<small>'+(available?'Napięcie pochodzi z rozgłoszenia THX, o ile firmware je wysyła.':'Napięcie i RSSI wymagają obsługi watchAdvertisements w przeglądarce.')+'</small>')+
+ sec('Sterowanie',btn('one','Wyślij na ten ekran','send','primary',ok?'':'disabled')+btn('refresh','Odśwież E-Ink','refresh','',ok?'':'disabled')+
+ '<small>Odświeżenie ponawia wyświetlenie bufora po udanej wysyłce w tej sesji.</small><div class="note">LED działa automatycznie. W tym profilu nie ma potwierdzonej komendy do ręcznego sterowania diodą.</div>')
+}
+function lock(t){job=true;modal(t,'<p>Trwa komunikacja z etykietą…</p>');$('modal').querySelector('[data-do=close]').disabled=true}
+function unlock(){job=false;$('modal').close();full()}
+$('modal').oncancel=e=>{if(job)e.preventDefault()};
+async function pairDevice(s){
+ if(s.profile!=='thx')return toast('Profil własny pozwala na podgląd i eksport PNG.');
+ if(!navigator.bluetooth)return toast('Otwórz pobrany plik w Chrome lub Edge z Web Bluetooth.');
+ let d,locked=false;
+ try{
+ d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'THX_'}],optionalServices:services});
+ if(P.screens.some(o=>o!==s&&o.ble===d.id))throw Error('Ta etykieta jest już przypisana do innego ekranu.');
+ if(s.ble&&s.ble!==d.id&&!confirm('Zamienić '+s.label+' na '+d.name+'?'))return;
+ lock('Sprawdzam '+d.name);locked=true;
+ let link=await connect(d),m=await measure(link);session.set(d.id,{d,m});
+ remember();s.ble=d.id;s.label=d.name;active=s.id;tab='ble';toast('Przypisano '+s.name+' → '+s.label)
+ }catch(e){toast(e.name==='NotFoundError'&&!d?'Nie wybrano etykiety.':'Bluetooth · '+e.message)}
+ finally{if(locked){disconnect(d);unlock()}}
+}
+async function restoreDevices(){
+ if(!navigator.bluetooth?.getDevices)return;
+ try{let list=await navigator.bluetooth.getDevices();for(let s of P.screens){let d=list.find(d=>d.id===s.ble&&d.name===s.label&&d.name.startsWith('THX_'));if(d&&!session.has(d.id))session.set(d.id,{d})}
+ if(!job&&!drag){listing();paint();if(tab==='ble')inspector()}}catch{}
+}
+async function advert(r){
+ let ac=new AbortController(),d=r.d,latest={};
+ try{let outcome=new Promise(ok=>{
+ d.addEventListener('advertisementreceived',e=>{
+ if(e.rssi!=null)latest.rssi=e.rssi;latest.when=new Date().toLocaleTimeString('pl-PL');
+ let a=e.serviceData?.get('0000181a-0000-1000-8000-00805f9b34fb');if(a?.byteLength!==13)return;
+ let mac=Array.from({length:6},(_,i)=>a.getUint8(i).toString(16).padStart(2,'0').toUpperCase());
+ if(!d.name.toUpperCase().endsWith(mac.slice(3).join('')))return;
+ latest.mac=mac.join(':');let v=a.getUint16(10,false),b=a.getUint8(9),t=a.getInt16(6,false)/10;
+ if(v>=1500&&v<=4000)latest.mv=v;if(b<=100)latest.batt=b;if(t>=-50&&t<=110)latest.temp=t;if(latest.mv)ok()
+ },{signal:ac.signal})});
+ await timeout(d.watchAdvertisements({signal:ac.signal}),5000);await Promise.race([outcome,delay(8500)]);r.adv=latest;
+ if(!latest.mv)toast('Brak pasującego pakietu z napięciem.')
+ }finally{ac.abort()}
+}
+async function readDevice(s,ad){
+ let r=sess(s);if(!r)return;lock(ad?'Szukam pakietu BLE':'Odczyt parametrów');
+ try{if(ad)await advert(r);else{r.m=await measure(await connect(r.d));if(r.m.batt==null&&r.m.temp==null)toast('Etykieta nie zwróciła temperatury ani baterii.')}}
+ catch(e){toast(e.message)}finally{disconnect(r.d);unlock()}
+}
+function packets(planes,chunk,fast){
+ let out=[];for(let i=0;i<2;i++){let buf=planes[i];
+ for(let off=0;off<buf.length;off+=chunk){let part=buf.subarray(off,off+chunk);if(fast&&!part.some(Boolean))continue;
+ let a=new Uint8Array(4+part.length);a.set([3,i?0:255,off>>8,off&255]);a.set(part,4);out.push(a)}}
+ return out
+}
+function same(a,b){return !!b&&a.every((v,i)=>v.length===b[i].length&&v.every((x,j)=>x===b[i][j]))}
+const settings={parallel:2,chunk:240,fast:true,changed:true};
+let tasks=[],cancelled=false;
+function readout(m){
+ if(!m)return 'Brak pomiaru';
+ return (m.batt==null?'—':m.batt+' %')+'  ·  '+(m.temp==null?'—':m.temp+' °C')+'  ·  '+m.when
+}
+function batch(){
+ let screens=P.screens.filter(s=>s.checked);
+ if(!screens.length)return toast('Zaznacz ekrany do odczytu.');
+ tasks=screens.map(s=>{let r=sess(s);return {s,r,kind:'read',err:s.profile!=='thx'?'Tylko podgląd':!r?'Przypisz Bluetooth':''}});
+ modal('Parametry ekranów','<small>Bateria i temperatura panelu przez GATT. Wartości mogą pochodzić z pamięci etykiety. Po uruchomieniu firmware może chwilowo wskazywać 100% i 0 °C. Ten odczyt nie zmienia obrazów.</small><div class="queue" id="queue"></div><div id="qoptions">'+sel('Połączenia naraz','parallel',settings.parallel,{1:'1 · kolejno',2:'2 · zalecane',3:3,4:4,6:'6 · test',8:'8 · test',12:'12 · test'})+'</div><div id="qsummary" class="note"></div><div id="qactions" class="row"></div>');
+ $('qoptions').onchange=e=>settings.parallel=+e.target.value;queueView()
+}
+function prepare(kind='send',single=false){
+ let screens=single?[cur()]:P.screens.filter(s=>s.checked);
+ if(!screens.length)return toast('Zaznacz przynajmniej jeden ekran.');
+ paint();tasks=screens.map(s=>{
+ let r=sess(s),err=s.profile!=='thx'?'Tylko podgląd':!r?'Przypisz Bluetooth':kind==='refresh'&&!r.last?'Najpierw wyślij obraz w tej sesji':'';
+ let planes;if(!err&&kind==='send'){let c=slice(s);planes=encodeThx(c.getContext('2d').getImageData(0,0,s.w,s.h),{width:s.w,height:s.h})}
+ return {s,r,err,kind,planes,duplicate:planes&&same(planes,r.last),status:'',value:0}
+ });
+ modal(kind==='send'?'Wyślij na ekrany':'Odśwież E-Ink',
+ '<small>'+(kind==='send'?'Każda etykieta dostanie swój fragment mozaiki. Sprawdź przypisania przed startem.':'Ponowię odświeżenie z pamięci etykiety. Edycje z płótna nie zostaną wysłane. Po restarcie urządzenia wyślij obraz od nowa.')+'</small><div id="queue" class="queue"></div><div class="col" id="qoptions">'+
+ pair(sel('Połączenia naraz','parallel',settings.parallel,{1:'1 · kolejno',2:'2 · zalecane',3:'3',4:'4',6:'6 · test',8:'8 · test',12:'12 · test'}),kind==='send'?sel('Bajty obrazu / pakiet','chunk',settings.chunk,{240:'240 · szybko',120:'120',60:'60',16:'16 · zgodność'}):'')+
+ (kind==='send'?check('Pomiń puste pakiety po wyzerowaniu buforów','fast',settings.fast)+check('Pomiń niezmienione ekrany w tej sesji','changed',settings.changed):'')+
+ check('Odświeżaj cały panel','physical',true,true)+'<small>THX 213R wymaga pełnego odświeżenia. Przed kolejną wysyłką poczekaj, aż ekran przestanie migać.</small></div><div id="qsummary" class="note"></div><div id="qactions" class="row"></div>');
+ $('qoptions').onchange=e=>{let a=e.target;settings[a.dataset.field]=a.type==='checkbox'?a.checked:+a.value;queueView()};
+ queueView()
+}
+function skip(t){return t.err||(t.duplicate&&settings.changed?'Bez zmian':'')}
+function queueView(){
+ $('queue').innerHTML=tasks.map((t,i)=>`<div><div class="between"><b>${esc(t.s.name)}</b><small class="mono">${esc(t.s.label)}</small></div><small id="msg${i}">${esc(skip(t)||(t.kind==='read'?readout(t.r.m):'Gotowy do wysłania'))}</small><progress hidden id="pr${i}" value="0" max="1"></progress></div>`).join('');
+ let n=tasks.filter(t=>!skip(t)).length;
+ $('qsummary').textContent='Do wykonania '+n+' z '+tasks.length+(n===0?' · sprawdź przypisania i opcję pomijania zmian.':' · pozostałe zostaną pominięte.');
+ $('qactions').innerHTML=btn('close','Wróć')+btn('run',tasks[0].kind==='read'?'Odczytaj ('+n+')':tasks[0].kind==='send'?'Wyślij ('+n+')':'Odśwież ('+n+')',tasks[0].kind==='send'?'send':'refresh','primary grow',n?'':'disabled')
+}
+function progress(t,msg,val=0,bad=false){let i=tasks.indexOf(t),p=$('pr'+i),m=$('msg'+i);m.textContent=msg;m.className=bad?'no':'';p.hidden=bad||!val;p.value=val}
+let connectionTail=Promise.resolve();
+async function execute(t){
+ const {r,planes,kind}=t,d=r.d;let begun=performance.now(),wrote=false;
+ try{
+ progress(t,'Łączenie…');let p=connectionTail.then(()=>{if(cancelled)throw Error('Zatrzymano');return connect(d)});connectionTail=p.catch(()=>{});let link=await p;
+ if(kind==='read'){
+ r.m=await measure(link);if(r.m.batt==null&&r.m.temp==null)throw Error('Brak odczytów baterii i temperatury.');
+ t.done=true;progress(t,readout(r.m));return
+ }
+ let start=performance.now(),i=0,pack=planes?packets(planes,settings.chunk,settings.fast):[];
+ async function write(c,a){if(cancelled)throw Error('Zatrzymano');await timeout(c.writeValueWithResponse(a));}
+ if(kind==='send'){
+ await write(link.mode,Uint8Array.of(225,0));wrote=true;r.last=null;
+ await write(link.display,Uint8Array.of(0,0));await write(link.display,Uint8Array.of(2,0,0));
+ for(let data of pack){await write(link.display,data);progress(t,'Pakiet '+(++i)+' / '+pack.length,i/(pack.length+1))}
+ }
+ await write(link.display,Uint8Array.of(1,1));
+ if(planes)r.last=planes;t.done=true;let now=performance.now();progress(t,'Wysłano · BLE '+((now-start)/1000).toFixed(2)+' s · razem '+((now-begun)/1000).toFixed(2)+' s'+(planes?' · '+pack.length+' pak.':''),1);
+ }catch(e){if(wrote)r.last=null;t.failed=true;progress(t,e.message||'Błąd Bluetooth',0,true)}
+ finally{disconnect(d)}
+}
+async function run(retry=false){
+ if(job)return;let q=tasks.filter(t=>!skip(t)&&(!retry||t.failed));
+ if(!q.length)return;let reading=q[0].kind==='read';job=true;cancelled=false;
+ $('modal').querySelector('[data-do=close]').disabled=true;$('qoptions').hidden=true;$('qactions').innerHTML=btn('stop','Zatrzymaj kolejkę','','full');
+ $('qsummary').textContent=reading?'Trwa odczyt. Pozostaw tę kartę otwartą.':'Trwa wysyłanie. Pozostaw tę kartę otwartą.';
+ async function worker(){while(!cancelled&&q.length){let t=q.shift();t.failed=false;await execute(t)}}
+ await Promise.all(Array.from({length:Math.min(q.length,settings.parallel)},worker));
+ for(let t of q){t.failed=true;progress(t,'Zatrzymano przed wysyłką',0,true)}
+ let n=tasks.filter(t=>t.done).length,f=tasks.filter(t=>t.failed).length;
+ $('qsummary').textContent=(reading?'Odczytano ':'Wysłano ')+n+' · błędy lub zatrzymane '+f+' · pominięto '+(tasks.length-n-f)+(reading?'.':'. Czas dotyczy wysłania polecenia. Panel może jeszcze migać.');
+ $('qactions').innerHTML=(f?btn('retry','Ponów błędne kolejno','refresh'):'')+btn('close','Gotowe','','primary grow');$('modal').querySelector('[data-do=close]').disabled=false;job=false;inspector()
+}
+
+function fileMenu(){
+ modal('Projekt',`<label>Nazwa projektu<input id="rename" maxlength="60" value="${esc(P.name)}"></label>`+pair(btn('new','Nowy projekt','plus'),btn('load','Otwórz plik','layers'))+btn('save','Zapisz projekt JSON','save','primary')+'<small>Plik zawiera warstwy, zdjęcia i przypisania urządzeń. Uprawnień Bluetooth nie można przenieść między przeglądarkami.</small>'+pair(btn('export','Całość PNG','image'),btn('tilePNG','Ekran PNG','screen'))+btn('demo','Otwórz przykład z Fuji'));
+ $('rename').onchange=e=>{remember();P.name=e.target.value.trim()||'Mozaika';$('title').textContent=P.name;persist()}
+}
+function gridDialog(fresh=false){
+ modal(fresh?'Nowy projekt':'Siatka ekranów',(fresh?'<label>Nazwa<input id="newname" value="Nowa mozaika" maxlength="60"></label>':'')+pair('<label>Liczba ekranów<input id="number" type="number" min="1" max="60" value="'+(fresh?1:P.screens.length)+'"></label>','<label>Kolumny<input id="cols" type="number" min="1" max="60" value="'+(fresh?1:P.cols)+'"></label>')+'<label>Przerwa między ekranami w pikselach<input type="number" id="gap" min="0" max="500" value="'+(fresh?0:P.gap)+'"></label><small>Ustaw 0 dla ciągłego zdjęcia lub wpisz szerokość przerwy przeliczoną na piksele. Obraz w przerwie zostanie pominięty. Nowe ekrany mają domyślnie 250 × 122 px.</small>'+(fresh?'<div class="note">Nowy projekt zastąpi bieżące płótno i przypisania. Wcześniej zapisz je do pliku.</div>':check('Przeskaluj warstwy do nowej siatki','resize',false)+'<small>Zmniejszenie liczby ekranów usunie ostatnie pozycje z listy.</small>')+'<small class="no" id="griderr"></small>'+btn('applygrid',fresh?'Utwórz projekt':'Zastosuj siatkę','grid','primary'));
+}
+function applyGrid(){
+ let fresh=!!$('newname'),n=int($('number').value,1,60),cols=int($('cols').value,1,n),gap=int($('gap').value,0,500);
+ let screens=fresh?[]:structuredClone(P.screens.slice(0,n));while(screens.length<n)screens.push(mk(screens.length+1));grid(screens,cols,gap);
+ if(!limits(screens))return $('griderr').textContent='Zbyt duża siatka. Zmień liczbę kolumn lub odstęp.';
+ remember();let old=bounds();if(fresh){P=project(1,1,false);P.name=$('newname').value.trim()||'Nowa mozaika'}
+ Object.assign(P,{screens,cols,gap});
+ if(!fresh&&$('modal').querySelector('[data-field=resize]').checked){
+ let b=bounds(),sx=b.w/old.w,sy=b.h/old.h;
+ function scaleBox(l){l.x=Math.round(l.x*sx);l.y=Math.round(l.y*sy);l.w=Math.max(1,Math.round(l.w*sx));l.h=Math.max(1,Math.round(l.h*sy))}
+ for(let l of P.layers){scaleBox(l);if(l.clip)scaleBox(l.clip);if(l.type==='text')l.fs=int(l.fs*Math.min(sx,sy),5,600);
+ if(l.pts)l.pts=l.pts.map(([x,y])=>[Math.round(x*sx),Math.round(y*sy)]);
+ if(l.runs&&l.runs.length*Math.ceil(sy)>500000){P=undo.pop();return $('griderr').textContent='Za duża warstwa wypełnienia. Wyłącz skalowanie.'}
+ if(l.runs)l.runs=l.runs.flatMap(([x,y,w])=>Array.from({length:Math.round((y+1)*sy)-Math.round(y*sy)},(_,i)=>[Math.round(x*sx),Math.round(y*sy)+i,Math.max(1,Math.round(w*sx))]))}
+ if(P.layers.some(l=>l.type==='image'&&(l.w*l.h>6000000||l.w>16384||l.h>16384))){P=undo.pop();return $('griderr').textContent='Za duża warstwa zdjęcia. Wyłącz skalowanie.'}
+ }
+ $('modal').close();resetView()
+}
+function help(){
+ modal('Pierwsza mozaika',`<p><b>1. Ustaw siatkę.</b> Na początek wybierz liczbę urządzeń i kolumn. Narzędziem Układ przeciągniesz ekran, ustawisz obrót i zmienisz nazwę. Przytrzymaj Alt, by wyłączyć przyciąganie.</p>
+ <p><b>2. Przypisz etykiety.</b> Przy każdym ekranie kliknij ikonę Bluetooth i wybierz właściwą nazwę THX_. Używaj tego profilu tylko z potwierdzonymi Stellar Pro-213R-N 250 × 122. Arduino nie jest potrzebne.</p>
+ <p><b>3. Przygotuj treść.</b> Wyczyść płótno lub dodaj zdjęcie na całą mozaikę. Do osobnych treści wybierz obszar „Tylko…” przed dodaniem obiektu. W trybie Całość widać także piksele ukryte w odstępach. Pozycje ekranów wycinają fragmenty z nieruchomego projektu.</p>
+ <p><b>4. Wyślij.</b> Zaznacz odbiorców po lewej. Zacznij od jednego ekranu, potem wypróbuj dwa jednocześnie. Przy błędach wybierz jedno połączenie, wyłącz pomijanie pustych pakietów i zmniejsz porcję danych.</p>
+ <p><b>5. Zapisz.</b> Nazwa projektu u góry otwiera pliki i eksport PNG. Ctrl+Z cofa, Ctrl+Y ponawia. Wybór przesuwa obiekty, a panel Warstwy pozwala je edytować. Wyświetlacz zachowuje ostatni obraz po rozłączeniu BLE.</p>
+ <div class="note">Pracuj w Chrome lub Edge w lokalnym pliku lub na localhost. Po przeładowaniu może być konieczny ponowny wybór urządzeń. Nie używaj kilku kart do zapisu tej samej etykiety. Po zmianie obrazu innym narzędziem wyłącz pomijanie niezmienionych ekranów.</div>`+btn('close','Rozumiem','','primary'))
+}
+function clear(){
+ if(scope==='single'){add({...region(),type:'block',color:'#ffffff'});picked='';full();return}
+ remember();P.layers=[];picked='';pickTool('move')
+}
+function swapDialog(){
+ modal('Zamień miejsca','<p>Przenieś '+esc(cur().name)+' w miejsce innego ekranu o takich samych wymiarach w mozaice.</p><select id="swapto">'+P.screens.filter(s=>s!==cur()&&W(s)===W(cur())&&H(s)===H(cur())).map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('')+'</select>'+btn('doswap','Zamień miejsca','refresh','primary'));if(!$('swapto').value)$('modal').querySelector('[data-do=doswap]').disabled=true
+}
+function pickLayer(l){picked=l?.id||'';tab='edit';tool='move';full();document.querySelector('.right').scrollTop=0}
+function action(a,k,id,b){
+ let s=P.screens.find(s=>s.id===id)||cur(),l=obj(),index=P.layers.indexOf(l);
+ if(job&&a!=='stop')return;
+ switch(a){
+ case 'tool':pickTool(k);break;
+ case 'tab':tab=k;inspector();break;
+ case 'select':active=s.id;picked='';if(tab==='layers')tab='edit';full();break;
+ case 'color':change(k,b.dataset.v);break;
+ case 'addText':addText();break;
+ case 'photo':$('photo').click();break;
+ case 'clear':clear();break;
+ case 'undo':restore(undo,redo);break;
+ case 'redo':restore(redo,undo);break;
+ case 'split':whole=false;stage();break;
+ case 'whole':whole=true;if(tool==='layout')pickTool('move');else stage();break;
+ case 'plus':case 'minus':case 'fit':zoom=a==='fit'?1:clamp(zoom*(a==='plus'?1.3:1/1.3),.25,12);stage();break;
+ case 'help':help();break;
+ case 'save':save();break;
+ case 'file':fileMenu();break;
+ case 'new':gridDialog(true);break;
+ case 'demo':remember();P=project();$('modal').close();resetView();break;
+ case 'load':$('load').click();break;
+ case 'export':case 'tilePNG':download((a==='export'?P.name:s.name)+'.png',(a==='export'?wall:slice(s)).toDataURL());break;
+ case 'grid':gridDialog();break;
+ case 'applygrid':applyGrid();break;
+ case 'swap':swapDialog();break;
+ case 'doswap':{let o=P.screens.find(o=>o.id===$('swapto').value);if(o){remember();[o.x,s.x]=[s.x,o.x];[o.y,s.y]=[s.y,o.y];$('modal').close();full()}break}
+ case 'add':{
+ if(P.screens.length>=60)return toast('Limit projektu to 60 ekranów.');
+ let n=mk(P.screens.length+1),last=P.screens.at(-1);n.x=last.x+W(last)+P.gap;n.y=last.y;
+ if(P.screens.length%P.cols===0||P.screens.some(o=>o.x<n.x+n.w&&o.x+W(o)>n.x&&o.y<n.y+n.h&&o.y+H(o)>n.y)){n.x=0;n.y=bounds().h+P.gap}
+ if(!limits([...P.screens,n]))return toast('Zmień układ w siatce, aby zmieścić więcej ekranów.');
+ remember();P.screens.push(n);active=n.id;pickTool('layout');$('list').scrollTop=$('list').scrollHeight;break}
+ case 'remove':if(P.screens.length>1){remember();P.screens=P.screens.filter(o=>o!==s);active=cur().id;full()}break;
+ case 'pick':pickLayer(P.layers.find(o=>o.id===id));break;
+ case 'edit':tab='edit';inspector();break;
+ case 'hide':{let o=P.layers.find(o=>o.id===id);remember();o.hidden=!o.hidden;full();break}
+ case 'rise':case 'fall':if(l){remember();P.layers.splice(index,1);P.layers.splice(clamp(index+(a==='rise'?1:-1),0,P.layers.length),0,l);full()}break;
+ case 'delete':if(l){remember();P.layers.splice(index,1);picked='';full()}break;
+ case 'copy':if(l){remember();let v=structuredClone(l);v.id=uid();v.x+=6;v.y+=6;P.layers.push(v);pickLayer(v)}break;
+ case 'defaults':if(l){remember();for(let key of ['algo','mono','light','contrast','red','cut','invert','flip','flipY'])l[key]=def[key];full()}break;
+ case 'deselect':pickLayer();break;
+ case 'unclip':remember();delete l.clip;full();break;
+ case 'fitLayer':remember();Object.assign(l,l.clip||region());full();break;
+ case 'pair':pairDevice(s);break;
+ case 'unlink':remember();s.ble=s.label='';full();break;
+ case 'batch':batch();break;
+ case 'read':case 'adv':readDevice(s,a==='adv');break;
+ case 'refresh':prepare('refresh',tab==='ble');break;
+ case 'one':prepare('send',true);break;
+ case 'send':prepare();break;
+ case 'run':run();break;
+ case 'stop':cancelled=true;b.disabled=true;b.textContent='Zatrzymywanie…';break;
+ case 'retry':settings.parallel=1;run(true);break;
+ case 'close':$('modal').close();break
+ }
+}
+document.addEventListener('click',e=>{if(e.target.matches('input,textarea,select,option'))return;let b=e.target.closest('[data-do]');if(!b||b.disabled)return;action(b.dataset.do,b.dataset.k,b.dataset.id,b)});
+document.addEventListener('keydown',e=>{
+ if($('modal').open||drag||e.target.matches('input,textarea,select'))return;
+ let k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey){if(['z','y','s'].includes(k)){e.preventDefault();action(k==='s'?'save':k==='y'||e.shiftKey?'redo':'undo')}return}
+ if(k==='escape')pickTool('move');if(k==='delete'&&obj())action('delete');
+ let t=tool==='layout'?cur():obj();if(!t||!k.startsWith('arrow'))return;e.preventDefault();let d=e.shiftKey?10:1;
+ let x=t.x+(k==='arrowright'?d:k==='arrowleft'?-d:0),y=t.y+(k==='arrowdown'?d:k==='arrowup'?-d:0);
+ if(t===cur()&&(x<0||y<0||!limits(P.screens.map(s=>s===t?{...s,x,y}:s))))return;
+ remember();t.x=x;t.y=y;full()
+});
+async function parseProject(str){
+ let p=JSON.parse(str),valid=(a,b)=>{if(!a)throw Error(b||'Nieprawidłowy projekt')};
+ valid(p.version===4&&Array.isArray(p.screens)&&p.screens.length&&p.screens.length<=60&&Array.isArray(p.layers)&&p.layers.length<15000);
+ let ids=new Set(),ble=new Set();
+ function validateId(o){valid(typeof o.id==='string'&&/^[a-z0-9]{1,24}$/.test(o.id)&&!ids.has(o.id));ids.add(o.id)}
+ function validateBox(o){valid([o.x,o.y,o.w,o.h].every(v=>Number.isSafeInteger(v)&&Math.abs(v)<2000000)&&o.w>=1&&o.h>=1)}
+ valid(typeof p.name==='string'&&Number.isInteger(p.cols)&&p.cols>=1&&p.cols<=60&&Number.isInteger(p.gap)&&p.gap>=0&&p.gap<=500);
+ for(let s of p.screens){validateId(s);validateBox(s);valid(s.x>=0&&s.y>=0&&[0,90,180,270].includes(s.rot)&&typeof s.name==='string'&&typeof s.label==='string'&&typeof s.ble==='string');valid(s.profile==='thx'?s.w===250&&s.h===122:s.profile==='custom'&&!s.ble);if(s.ble){valid(!ble.has(s.ble)&&s.label.startsWith('THX_'));ble.add(s.ble)}}
+ valid(limits(p.screens));for(let l of p.layers){
+ validateId(l);validateBox(l);if(l.clip)validateBox(l.clip);valid(['art','text','image','brush','erase','fill','shape','block'].includes(l.type));
+ for(let k of Object.keys(def))if(l[k]!==undefined)valid(typeof l[k]===typeof def[k]);
+ for(let k of ['color','shade'])if(l[k])valid(/^#(000000|ffffff|ff0000)$/.test(l[k]));
+ if(['brush','erase'].includes(l.type)){valid(l.size>=1&&l.size<=80&&Array.isArray(l.pts)&&l.pts.length>0&&l.pts.every(pt=>pt.length===2&&pt.every(z=>Number.isFinite(z)&&Math.abs(z)<100000)))}
+ if(l.type==='text')valid(typeof l.text==='string'&&l.text.length<=2000&&Object.hasOwn(fonts,l.font)&&l.fs>=5&&l.fs<=600);
+ if(l.type==='fill')valid(Array.isArray(l.runs)&&l.runs.every(r=>r.length===3&&r.every(Number.isFinite)));
+ if(l.type==='image'){valid(l.w*l.h<=6000000&&l.w<=16384&&l.h<=16384&&typeof l.src==='string'&&/^data:image\/(png|jpeg);base64,/.test(l.src)&&Object.hasOwn(algos,l.algo));if(!imgs.has(l.src))await decode(l.src)}
+ }
+ return p
+}
+$('load').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;
+ try{let p=await parseProject(await f.text());remember();P=p;$('modal').close();resetView();restoreDevices()}catch(e){$('modal').close();toast('Błąd projektu · '+e.message)}};
+async function init(){
+ try{let saved=localStorage.getItem(cacheKey);if(saved)P=await parseProject(saved)}catch{toast('Nie udało się otworzyć autozapisu.')}
+ active=P.screens[0].id;full();restoreDevices();new ResizeObserver(()=>{if(!drag)stage()}).observe($('viewport'))
+}
+init();
+</script></body></html>
